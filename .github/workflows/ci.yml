@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [main]
+
+env:
+  DOTNET_NOLOGO: true
+  Llm__Provider: Fake
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet format --verify-no-changes --no-restore
+      - name: Test with coverage (Testcontainers uses the runner's Docker)
+        run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --logger trx --results-directory TestResults
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: test-results, path: TestResults }
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web/hireflow-web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: web/hireflow-web/package-lock.json
+      - run: npm ci
+      # Add `npx ng lint` here after `ng add angular-eslint` (see the CI issue)
+      - run: npx ng test --watch=false --browsers=ChromeHeadless
+      - run: npx ng build --configuration production
+
+  # Switched on in M5 by setting the repository variable ENABLE_MODEL_GATE=true
+  model-gate:
+    if: ${{ vars.ENABLE_MODEL_GATE == 'true' }}
+    runs-on: ubuntu-latest
+    needs: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - name: Generate data and train
+        run: |
+          dotnet run --project tools/HireFlow.DataGen -c Release -- generate --seed 42 --out data/generated
+          dotnet run --project src/HireFlow.ML.Trainer -c Release -- train-all --data data/generated --out models
+      - name: Check metrics against the quality gate
+        run: dotnet run --project src/HireFlow.ML.Trainer -c Release -- gate --metrics models/metrics.json
+      - uses: actions/upload-artifact@v4
+        with: { name: models, path: models }
+
+  # Added later: SonarCloud analysis (M4) and docker build/push to GHCR plus deploy (M8)

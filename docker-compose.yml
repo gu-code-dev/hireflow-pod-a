@@ -1,0 +1,94 @@
+# HireFlow local stack
+#   docker compose --profile infra up -d   # SQL Server, RabbitMQ, Ollama
+#   docker compose --profile full up -d    # everything (after the Dockerfile issues are done)
+name: hireflow
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: Development
+  ConnectionStrings__Default: "Server=sqlserver,1433;Database=${DB_NAME};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+  RabbitMq__Host: rabbitmq
+  RabbitMq__User: ${RABBITMQ_USER}
+  RabbitMq__Password: ${RABBITMQ_PASSWORD}
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    profiles: ["infra", "full"]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    ports: ["1433:1433"]
+    volumes: [sqldata:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    profiles: ["infra", "full"]
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["infra", "full"]
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+    # one time: docker compose exec ollama ollama pull llama3.2:3b
+
+  api:
+    build: { context: ., dockerfile: src/HireFlow.Api/Dockerfile }
+    profiles: ["full"]
+    environment:
+      <<: *dotnet-env
+      Jwt__SigningKey: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      Llm__Provider: ${LLM_PROVIDER}
+      Llm__Model: ${LLM_MODEL}
+      Llm__Endpoint: ${LLM_ENDPOINT}
+      Llm__ApiKey: ${LLM_API_KEY}
+      Ml__ModelsPath: /app/models
+    volumes: ["./models:/app/models:ro"]
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health/ready || exit 1"]
+      interval: 15s
+      retries: 5
+    restart: unless-stopped
+
+  plannerservice:
+    build: { context: ., dockerfile: src/HireFlow.PlannerService/Dockerfile }
+    profiles: ["full"]
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=${DB_NAME}PlannerService;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: { context: web/hireflow-web }
+    profiles: ["full"]
+    restart: unless-stopped
+
+  gateway:
+    build: { context: ., dockerfile: src/HireFlow.Gateway/Dockerfile }
+    profiles: ["full"]
+    ports: ["8080:8080"]
+    depends_on: [api, plannerservice, web]
+    restart: unless-stopped
+
+volumes:
+  sqldata:
+  ollama:
