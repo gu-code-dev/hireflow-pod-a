@@ -1,0 +1,5 @@
+# Maintainers of this repo. GitHub asks them to review every PR.
+# A PR merges only after one of them approves it.
+# Faculty is a maintainer for the whole course.
+# From M3, faculty adds the student maintainer at the end of the line below.
+* @gu-code-dev/faculty

@@ -18,9 +18,9 @@
 | Branch | Use | Who merges |
 |---|---|---|
 | `main` | Accepted milestones only | Faculty |
-| `dev` | Work for the current milestone | Maintainer |
-| `feature/issue-N-short-name` | One issue | Maintainer, after review |
-| `fix/issue-N-short-name` | One bug fix | Maintainer, after review |
+| `dev` | Work for the current milestone | A maintainer: faculty, or the student maintainer from M3 |
+| `feature/issue-N-short-name` | One issue | A maintainer, after review |
+| `fix/issue-N-short-name` | One bug fix | A maintainer, after review |
 
 - Branch rules protect `main` and `dev`.
 - Nobody pushes to them directly.
@@ -124,6 +124,6 @@ _logger.LogInformation("Application {ApplicationId} moved to {Status}", applicat
 
 - The work meets the acceptance criteria in the issue.
 - Tests exist, and CI passes.
-- A reviewer approves the PR, and the maintainer merges it into `dev`.
+- A code owner approves the PR, and a maintainer merges it into `dev`.
 - You update the docs or Swagger examples when behaviour changes.
 - You can explain every line in Q&A.

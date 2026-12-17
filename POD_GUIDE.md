@@ -29,37 +29,70 @@
 
 | Role | Name | HCL ID | GitHub username |
 |---|---|---|---|
-| Faculty (product manager) | TBD | - | TBD |
-| Maintainer for M1 and M2 | TBD | TBD | TBD |
+| Faculty (maintainer for all milestones) | TBD | - | TBD |
+| Contributor | TBD | TBD | TBD |
 | Contributor | TBD | TBD | TBD |
 | Contributor | TBD | TBD | TBD |
 | Contributor | TBD | TBD | TBD |
 | Contributor (pods of 5) | TBD | TBD | TBD |
 
+### Maintainer turns
+
+| Milestones | Maintainers |
+|---|---|
+| M1 and M2 | Faculty |
+| M3 and M4 | Faculty and TBD |
+| M5 and M6 | Faculty and TBD |
+| M7 and M8 | Faculty and TBD |
+
 ---
 
 ## Roles
 
-### Faculty (product manager)
+### Faculty (maintainer and product manager)
 
-- Owns the milestones.
-- Accepts or rejects each milestone.
+- Is a maintainer for the whole course.
+- Reviews, approves and merges every PR in M1 and M2.
+- From M3, shares the maintainer role with one student.
+- From M3, spot-checks PRs and reviews the student maintainer's own PRs.
+- Picks the student maintainer after each defense, from the signs below.
+- Owns the milestones. Accepts or rejects each milestone.
 - Merges `dev` into `main` once per milestone.
 - Runs a Q&A every 2 to 3 days.
 - Runs a defense at the end of each milestone.
-- Does not review single PRs.
 
-### Maintainer (changes every 2 milestones)
+### Student maintainer (from M3, changes every 2 milestones)
 
-- Reviews every PR.
-- Merges approved PRs into `dev`.
+- Shares the maintainer role with faculty.
+- Reviews every PR first.
+- Approves and merges PRs into `dev` after review and green CI.
 - Fixes merge conflicts on `dev`.
 - Keeps the project board up to date.
 - Runs the daily standup thread.
-- In pods of 3 or 4, the maintainer also writes code.
-- The maintainer never approves or merges their own PR.
-- In pods of 5, the maintainer writes no PRs during their turn.
-- Turns: M1 and M2, M3 and M4, M5 and M6, M7 and M8.
+- Never approves or merges their own PR. Faculty reviews it.
+- In pods of 3 or 4, the student maintainer also writes code.
+- In pods of 5, the student maintainer writes no PRs during their turn.
+- Turns: M3 and M4, M5 and M6, M7 and M8.
+- Faculty takes the role back after a merge with red CI or no review.
+- Faculty also takes it back after a week with no reviews.
+
+### How to earn the student maintainer role
+
+| Sign | What faculty checks on GitHub |
+|---|---|
+| You ship steady work | 3 or more merged PRs, with tests, in at least 2 layers |
+| You review with care | 5 or more useful review comments on teammates' PRs |
+| You keep CI green | Your PRs pass CI. You fix red builds fast. |
+| You show up | A standup post every day, and quick replies to comments |
+| You understand the code | A strong answer at the last milestone defense |
+
+### Code owners
+
+- `.github/CODEOWNERS` lists the maintainers of this repo.
+- GitHub asks the code owners to review every PR.
+- A PR merges only after a code owner approves it.
+- Faculty is always a code owner.
+- Faculty adds the student maintainer at the start of each turn.
 
 ### Contributors
 
@@ -99,8 +132,10 @@
 
 ### Approvals
 
-- Pods of 4 or 5 need two approvals before a merge.
-- Pods of 3 need one approval. Then the maintainer merges.
+- Every PR needs one approval from a code owner: faculty or the student maintainer.
+- Pods of 4 or 5 also need one approval from another contributor.
+- In M1 and M2, faculty approves and merges every PR.
+- From M3, faculty or the student maintainer merges.
 
 ---
 
