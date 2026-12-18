@@ -387,3 +387,5 @@ flowchart LR
 | 20: OWASP | M4 and M8 security review, including the LLM Top 10 |
 | 21: AI | M5 model training, M7 LLM features and AI-native UX |
 | 22: Agile | Board, standups, PR reviews and retros |
+
+<!-- Verified clean clone, .NET 10 build, tests, format, and Domain isolation for M1 Issue #1. -->
