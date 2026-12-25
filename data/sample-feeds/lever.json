@@ -1,0 +1,42 @@
+[
+  {
+    "id": "lev-2001",
+    "text": "Full-Stack Software Engineer",
+    "categories": {
+      "location": "Remote - India",
+      "team": "Product Engineering",
+      "commitment": "Full-time"
+    },
+    "descriptionPlain": "Own end-to-end features in dotnet, csharp, angular, ts, and sql server."
+  },
+  {
+    "id": "lev-2002",
+    "text": "Machine Learning Engineer",
+    "categories": {
+      "location": "Remote",
+      "team": "Applied AI",
+      "commitment": "Full-time"
+    },
+    "descriptionPlain": "Train and deploy machine learning models with python3, pytorch, llms, and docker."
+  },
+  {
+    "id": "lev-2003",
+    "text": "Analytics Engineer",
+    "categories": {
+      "location": "Hyderabad, India",
+      "team": "Data",
+      "commitment": "Full-time"
+    },
+    "descriptionPlain": "Build reporting pipelines with sql, postgres, py, and powerbi."
+  },
+  {
+    "id": "lev-2004",
+    "text": "Business Development Representative",
+    "categories": {
+      "location": "Gurugram, India",
+      "team": "Sales",
+      "commitment": "Full-time"
+    },
+    "descriptionPlain": "Outbound prospecting, cold calling, crm tracking, and salesforce hygiene."
+  }
+]

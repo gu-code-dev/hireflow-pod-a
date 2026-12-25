@@ -1,0 +1,72 @@
+Alias,StandardName
+c#,C#
+c sharp,C#
+csharp,C#
+.net,.NET
+dotnet,.NET
+dotnet core,.NET
+asp.net,ASP.NET Core
+asp.net core,ASP.NET Core
+aspnet core,ASP.NET Core
+ef core,Entity Framework Core
+entity framework,Entity Framework Core
+js,JavaScript
+javascript,JavaScript
+ts,TypeScript
+typescript,TypeScript
+react,React
+reactjs,React
+react.js,React
+angular,Angular
+angularjs,Angular
+node,Node.js
+nodejs,Node.js
+node.js,Node.js
+py,Python
+python,Python
+python3,Python
+ml,Machine Learning
+machine learning,Machine Learning
+dl,Deep Learning
+deep learning,Deep Learning
+nlp,NLP
+natural language processing,NLP
+llm,LLMs
+llms,LLMs
+genai,Generative AI
+gen ai,Generative AI
+sql,SQL
+mssql,SQL Server
+sql server,SQL Server
+postgres,PostgreSQL
+postgresql,PostgreSQL
+mongo,MongoDB
+mongodb,MongoDB
+docker,Docker
+k8s,Kubernetes
+kubernetes,Kubernetes
+aws,AWS
+amazon web services,AWS
+azure,Azure
+microsoft azure,Azure
+gcp,Google Cloud
+git,Git
+ci/cd,CI/CD
+cicd,CI/CD
+rabbitmq,RabbitMQ
+redis,Redis
+graphql,GraphQL
+rest,REST APIs
+rest api,REST APIs
+pandas,Pandas
+scikit-learn,Scikit-Learn
+sklearn,Scikit-Learn
+pytorch,PyTorch
+tensorflow,TensorFlow
+power bi,Power BI
+powerbi,Power BI
+excel,Excel
+salesforce,Salesforce
+crm,CRM
+cold calling,Sales
+b2b sales,Sales

@@ -1,0 +1,7 @@
+ExternalId,Company,Title,Location,IsRemote,Department,MinSalary,MaxSalary,Currency,Skills
+csv-1,Acme Tech,Backend Engineer,Bengaluru,false,Engineering,800000,1200000,INR,c sharp;asp.net core;mssql;docker
+csv-2,Nova AI,Remote Data Analyst,Remote,true,Data,700000,1000000,INR,py;ml;sql;powerbi
+csv-3,Broken Corp,,Delhi,false,Engineering,600000,900000,INR,js;reactjs
+csv-4,Orbit Labs,Frontend Engineer,Remote,true,Engineering,not-a-number,1100000,INR,ts;angular
+csv-5,CloudScale,Platform Engineer,Pune,false,Platform,900000,1400000,INR,k8s;docker;aws;ci/cd
+csv-6,GrowthCo,Sales Associate,Mumbai,false,Sales,500000,750000,INR,b2b sales;crm;excel

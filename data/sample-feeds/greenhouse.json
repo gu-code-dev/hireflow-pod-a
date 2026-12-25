@@ -1,0 +1,39 @@
+{
+  "jobs": [
+    {
+      "id": 1001,
+      "title": "Junior .NET Backend Engineer",
+      "location": { "name": "Bengaluru, India (Hybrid)" },
+      "departments": [{ "name": "Engineering" }],
+      "content": "Build APIs using c sharp, asp.net core, ef core, mssql, docker, and rabbitmq."
+    },
+    {
+      "id": 1002,
+      "title": "Data Science & ML Intern",
+      "location": { "name": "Remote - India" },
+      "departments": [{ "name": "Data" }],
+      "content": "Work with py, ml, pandas, scikit-learn, sql, and nlp pipelines."
+    },
+    {
+      "id": 1003,
+      "title": "Frontend Developer (Angular / React)",
+      "location": { "name": "Noida, India" },
+      "departments": [{ "name": "Engineering" }],
+      "content": "Develop web apps using ts, angular, reactjs, rest api, and git."
+    },
+    {
+      "id": 1004,
+      "title": "Cloud & DevOps Engineer",
+      "location": { "name": "Remote" },
+      "departments": [{ "name": "Platform" }],
+      "content": "Manage k8s clusters, docker containers, azure, ci/cd, and postgres."
+    },
+    {
+      "id": 1005,
+      "title": "Enterprise Account Executive",
+      "location": { "name": "Mumbai, India" },
+      "departments": [{ "name": "Sales" }],
+      "content": "Drive b2b sales using salesforce, crm, and excel."
+    }
+  ]
+}

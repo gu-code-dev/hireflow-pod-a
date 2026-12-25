@@ -2,6 +2,17 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HireFlow.Domain\HireFlow.Domain.csproj" />
+    <ProjectReference Include="..\..\src\HireFlow.Infrastructure\HireFlow.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <PropertyGroup>
