@@ -21,6 +21,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\HireFlow.Domain\HireFlow.Domain.csproj" />
     <ProjectReference Include="..\..\src\HireFlow.Application\HireFlow.Application.csproj" />
+    <ProjectReference Include="..\..\src\HireFlow.Infrastructure\HireFlow.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\tools\HireFlow.DataGen\HireFlow.DataGen.csproj" />
   </ItemGroup>
 
 </Project>

@@ -24,6 +24,39 @@ jobs:
       - run: dotnet format --verify-no-changes --no-restore
       - name: Test with coverage (Testcontainers uses the runner's Docker)
         run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --logger trx --results-directory TestResults
+      - name: Publish test results to run summary
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'EOF'
+          import glob, os, xml.etree.ElementTree as ET
+
+          ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
+          rows = []
+          tot = pas = fld = skp = 0
+
+          for path in sorted(glob.glob("TestResults/**/*.trx", recursive=True)):
+              root = ET.parse(path).getroot()
+              c = root.find(".//t:Counters", ns)
+              if c is None:
+                  continue
+              t = int(c.attrib.get("total", 0))
+              p = int(c.attrib.get("passed", 0))
+              f = int(c.attrib.get("failed", 0)) + int(c.attrib.get("error", 0))
+              s = max(0, t - p - f)
+              tot += t; pas += p; fld += f; skp += s
+              rows.append(f"| `{os.path.basename(path)}` | {t} | {p} | {f} | {s} |")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("## Backend Test Results\n\n")
+              if rows:
+                  out.write("| Result File | Total | Passed | Failed | Skipped |\n")
+                  out.write("|---|---:|---:|---:|---:|\n")
+                  out.write("\n".join(rows) + "\n")
+                  out.write(f"| **Total** | **{tot}** | **{pas}** | **{fld}** | **{skp}** |\n")
+              else:
+                  out.write("No `.trx` test result files were produced.\n")
+          EOF
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: test-results, path: TestResults }
@@ -61,4 +94,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: models, path: models }
 
-  # Added later: SonarCloud analysis (M4) and docker build/push to GHCR plus deploy (M8)
