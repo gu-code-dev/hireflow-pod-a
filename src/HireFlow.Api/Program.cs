@@ -1,8 +1,11 @@
+using HireFlow.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
+builder.Services.AddHireFlowPersistence(builder.Configuration);
 
 var app = builder.Build();
 

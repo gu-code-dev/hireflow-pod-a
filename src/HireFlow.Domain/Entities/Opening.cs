@@ -1,4 +1,4 @@
-﻿using HireFlow.Domain.Events;
+using HireFlow.Domain.Events;
 using HireFlow.Domain.ValueObjects;
 
 namespace HireFlow.Domain.Entities;
@@ -10,24 +10,52 @@ public sealed class Opening
 
     public Guid Id { get; private set; }
     public Guid CompanyId { get; private set; }
-    public string Title { get; private set; }
-    public string Description { get; private set; }
-    public Money Compensation { get; private set; }
+    public string? ExternalId { get; private set; }
+    public string Title { get; private set; } = string.Empty;
+    public string Description { get; private set; } = string.Empty;
+    public string Location { get; private set; } = "Unspecified";
+    public bool IsRemote { get; private set; }
+    public DateTimeOffset PostedAtUtc { get; private set; }
+    public Money Compensation { get; private set; } = Money.Of(0m);
     public bool IsActive { get; private set; }
+    public byte[] RowVersion { get; private set; } = [];
     public IReadOnlyCollection<Skill> RequiredSkills => _requiredSkills.AsReadOnly();
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
-    private Opening(Guid id, Guid companyId, string title, string description, Money compensation)
+    private Opening() { }
+
+    private Opening(
+        Guid id,
+        Guid companyId,
+        string title,
+        string description,
+        Money compensation,
+        string location,
+        bool isRemote,
+        DateTimeOffset postedAtUtc,
+        string? externalId)
     {
         Id = id;
         CompanyId = companyId;
         Title = title;
         Description = description;
         Compensation = compensation;
+        Location = location;
+        IsRemote = isRemote;
+        PostedAtUtc = postedAtUtc;
+        ExternalId = externalId;
         IsActive = true;
     }
 
-    public static Opening Create(Guid companyId, string title, string description, Money compensation)
+    public static Opening Create(
+        Guid companyId,
+        string title,
+        string description,
+        Money compensation,
+        string location = "Unspecified",
+        bool isRemote = false,
+        DateTimeOffset? postedAtUtc = null,
+        string? externalId = null)
     {
         if (companyId == Guid.Empty)
         {
@@ -46,7 +74,17 @@ public sealed class Opening
 
         ArgumentNullException.ThrowIfNull(compensation);
 
-        return new Opening(Guid.NewGuid(), companyId, title.Trim(), description.Trim(), compensation);
+        var cleanLocation = string.IsNullOrWhiteSpace(location) ? "Unspecified" : location.Trim();
+        return new Opening(
+            Guid.NewGuid(),
+            companyId,
+            title.Trim(),
+            description.Trim(),
+            compensation,
+            cleanLocation,
+            isRemote,
+            postedAtUtc ?? DateTimeOffset.UtcNow,
+            string.IsNullOrWhiteSpace(externalId) ? null : externalId.Trim());
     }
 
     public void AddRequiredSkill(string rawSkillName)

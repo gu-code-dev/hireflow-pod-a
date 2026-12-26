@@ -1,4 +1,4 @@
-﻿using HireFlow.Domain.Enums;
+using HireFlow.Domain.Enums;
 using HireFlow.Domain.Events;
 using HireFlow.Domain.Services;
 
@@ -14,7 +14,10 @@ public sealed class Application
     public ApplicationStatus Status { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
+    public byte[] RowVersion { get; private set; } = [];
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
+
+    private Application() { }
 
     private Application(Guid id, Guid studentId, Guid openingId, DateTimeOffset createdAtUtc)
     {

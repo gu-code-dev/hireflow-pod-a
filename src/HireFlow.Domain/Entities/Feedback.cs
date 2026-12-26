@@ -1,12 +1,14 @@
-﻿namespace HireFlow.Domain.Entities;
+namespace HireFlow.Domain.Entities;
 
 public sealed class Feedback
 {
     public Guid Id { get; private set; }
     public Guid ApplicationId { get; private set; }
     public int Rating { get; private set; }
-    public string Comment { get; private set; }
+    public string Comment { get; private set; } = string.Empty;
     public DateTimeOffset CreatedAtUtc { get; private set; }
+
+    private Feedback() { }
 
     private Feedback(Guid id, Guid applicationId, int rating, string comment, DateTimeOffset createdAtUtc)
     {
