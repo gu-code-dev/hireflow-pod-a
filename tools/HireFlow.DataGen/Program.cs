@@ -4,7 +4,10 @@ using HireFlow.DataGen.Generation;
 using HireFlow.DataGen.Options;
 using HireFlow.DataGen.Reporting;
 using HireFlow.Infrastructure.Importers;
+using HireFlow.Infrastructure.Persistence;
+using HireFlow.Infrastructure.Persistence.Seeding;
 
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -13,7 +16,8 @@ using Microsoft.Extensions.Options;
 var builder = Host.CreateApplicationBuilder();
 builder.Configuration
     .SetBasePath(AppContext.BaseDirectory)
-    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false);
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+    .AddEnvironmentVariables();
 
 builder.Services.Configure<DataGenOptions>(builder.Configuration.GetSection(DataGenOptions.SectionName));
 builder.Services.Configure<ImporterOptions>(builder.Configuration.GetSection(ImporterOptions.SectionName));
@@ -46,6 +50,7 @@ try
     {
         "generate" => RunGenerate(host.Services, args[1..]),
         "import" => RunImport(host.Services, args[1..]),
+        "seed" => await RunSeedAsync(host.Services, args[1..]),
         _ => InvalidCommand(command)
     };
 }
@@ -132,6 +137,58 @@ static int RunImport(IServiceProvider services, string[] commandArgs)
     return 0;
 }
 
+static async Task<int> RunSeedAsync(IServiceProvider services, string[] commandArgs)
+{
+    var options = services.GetRequiredService<IOptions<DataGenOptions>>().Value;
+    var config = services.GetRequiredService<IConfiguration>();
+
+    var inputDir = options.DefaultOutputDirectory;
+    var connectionString = config.GetConnectionString("Default")
+        ?? PersistenceServiceCollectionExtensions.DefaultFallbackConnectionString;
+
+    for (var i = 0; i < commandArgs.Length; i++)
+    {
+        switch (commandArgs[i])
+        {
+            case "--in" when i + 1 < commandArgs.Length:
+                inputDir = commandArgs[++i];
+                break;
+            case "--connection" when i + 1 < commandArgs.Length:
+                connectionString = commandArgs[++i];
+                break;
+            default:
+                throw new ArgumentException($"Unknown or incomplete option: '{commandArgs[i]}'.");
+        }
+    }
+
+    var resolvedDir = ResolveDirectory(inputDir);
+
+    var dbOptions = new DbContextOptionsBuilder<HireFlowDbContext>()
+        .UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure(maxRetryCount: 3))
+        .Options;
+
+    await using var db = new HireFlowDbContext(dbOptions);
+    await db.Database.MigrateAsync();
+
+    var summary = await HireFlowDbSeeder.SeedFromDirectoryAsync(db, resolvedDir);
+
+    Console.WriteLine(summary.AlreadySeeded
+        ? "Database already contains seeded records; skipping insert."
+        : $"Seeded HireFlow database from '{resolvedDir}'.");
+
+    Console.WriteLine($"  Skills:        {summary.Skills}");
+    Console.WriteLine($"  Companies:     {summary.Companies}");
+    Console.WriteLine($"  Students:      {summary.Students}");
+    Console.WriteLine($"  Profiles:      {summary.Profiles}");
+    Console.WriteLine($"  ProfileSkills: {summary.ProfileSkills}");
+    Console.WriteLine($"  Openings:      {summary.Openings}");
+    Console.WriteLine($"  Applications:  {summary.Applications}");
+    Console.WriteLine($"  Feedbacks:     {summary.Feedbacks}");
+    Console.WriteLine($"  WeeklyPlans:   {summary.WeeklyPlans}");
+
+    return 0;
+}
+
 static string ResolvePath(string configuredPath)
 {
     if (Path.IsPathRooted(configuredPath) || File.Exists(configuredPath))
@@ -154,6 +211,28 @@ static string ResolvePath(string configuredPath)
     return configuredPath;
 }
 
+static string ResolveDirectory(string configuredPath)
+{
+    if (Path.IsPathRooted(configuredPath) || Directory.Exists(configuredPath))
+    {
+        return configuredPath;
+    }
+
+    var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+    while (dir is not null)
+    {
+        var candidate = Path.Combine(dir.FullName, configuredPath);
+        if (Directory.Exists(candidate))
+        {
+            return candidate;
+        }
+
+        dir = dir.Parent;
+    }
+
+    return configuredPath;
+}
+
 static int InvalidCommand(string command)
 {
     Console.Error.WriteLine($"Unknown command '{command}'.");
@@ -166,4 +245,5 @@ static void PrintUsage()
     Console.WriteLine("HireFlow.DataGen commands:");
     Console.WriteLine("  generate [--seed 42] [--out data/generated]");
     Console.WriteLine("  import --source <greenhouse|lever|csv> --file <path>");
+    Console.WriteLine("  seed [--in data/generated] [--connection <sql-connection-string>]");
 }

@@ -1,4 +1,4 @@
-﻿namespace HireFlow.Domain.Entities;
+namespace HireFlow.Domain.Entities;
 
 public sealed class WeeklyPlan
 {
@@ -10,6 +10,8 @@ public sealed class WeeklyPlan
     public int TargetApplications { get; private set; }
     public int CompletedApplications { get; private set; }
     public IReadOnlyCollection<string> Goals => _goals.AsReadOnly();
+
+    private WeeklyPlan() { }
 
     private WeeklyPlan(Guid id, Guid studentId, DateOnly weekStartDate, int targetApplications)
     {

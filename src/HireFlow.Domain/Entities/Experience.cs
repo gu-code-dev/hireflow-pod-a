@@ -1,14 +1,16 @@
-﻿namespace HireFlow.Domain.Entities;
+namespace HireFlow.Domain.Entities;
 
 public sealed class Experience
 {
     public Guid Id { get; private set; }
     public Guid ProfileId { get; private set; }
-    public string CompanyName { get; private set; }
-    public string RoleTitle { get; private set; }
+    public string CompanyName { get; private set; } = string.Empty;
+    public string RoleTitle { get; private set; } = string.Empty;
     public DateOnly StartDate { get; private set; }
     public DateOnly? EndDate { get; private set; }
-    public string Description { get; private set; }
+    public string Description { get; private set; } = string.Empty;
+
+    private Experience() { }
 
     private Experience(
         Guid id,

@@ -1,4 +1,4 @@
-﻿using HireFlow.Domain.ValueObjects;
+using HireFlow.Domain.ValueObjects;
 
 namespace HireFlow.Domain.Entities;
 
@@ -8,10 +8,12 @@ public sealed class Project
 
     public Guid Id { get; private set; }
     public Guid ProfileId { get; private set; }
-    public string Name { get; private set; }
-    public string Description { get; private set; }
+    public string Name { get; private set; } = string.Empty;
+    public string Description { get; private set; } = string.Empty;
     public string? RepositoryUrl { get; private set; }
     public IReadOnlyCollection<Skill> Skills => _skills.AsReadOnly();
+
+    private Project() { }
 
     private Project(Guid id, Guid profileId, string name, string description, string? repositoryUrl)
     {

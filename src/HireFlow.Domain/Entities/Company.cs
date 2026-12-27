@@ -1,11 +1,13 @@
-﻿namespace HireFlow.Domain.Entities;
+namespace HireFlow.Domain.Entities;
 
 public sealed class Company
 {
     public Guid Id { get; private set; }
-    public string Name { get; private set; }
-    public string Industry { get; private set; }
+    public string Name { get; private set; } = string.Empty;
+    public string Industry { get; private set; } = string.Empty;
     public string? WebsiteUrl { get; private set; }
+
+    private Company() { }
 
     private Company(Guid id, string name, string industry, string? websiteUrl)
     {

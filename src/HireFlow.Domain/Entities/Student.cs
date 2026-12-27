@@ -1,12 +1,14 @@
-﻿namespace HireFlow.Domain.Entities;
+namespace HireFlow.Domain.Entities;
 
 public sealed class Student
 {
     public Guid Id { get; private set; }
-    public string FullName { get; private set; }
-    public string Email { get; private set; }
+    public string FullName { get; private set; } = string.Empty;
+    public string Email { get; private set; } = string.Empty;
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public Profile? Profile { get; private set; }
+
+    private Student() { }
 
     private Student(Guid id, string fullName, string email, DateTimeOffset createdAtUtc)
     {

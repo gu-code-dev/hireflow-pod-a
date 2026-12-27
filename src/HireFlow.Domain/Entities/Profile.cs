@@ -1,4 +1,5 @@
-﻿using HireFlow.Domain.Exceptions;
+using HireFlow.Domain.Enums;
+using HireFlow.Domain.Exceptions;
 using HireFlow.Domain.ValueObjects;
 
 namespace HireFlow.Domain.Entities;
@@ -6,16 +7,20 @@ namespace HireFlow.Domain.Entities;
 public sealed class Profile
 {
     private readonly List<Skill> _skills = [];
+    private readonly List<ProfileSkill> _profileSkills = [];
     private readonly List<Experience> _experiences = [];
     private readonly List<Project> _projects = [];
 
     public Guid Id { get; private set; }
     public Guid StudentId { get; private set; }
-    public string Headline { get; private set; }
-    public string Summary { get; private set; }
+    public string Headline { get; private set; } = string.Empty;
+    public string Summary { get; private set; } = string.Empty;
     public IReadOnlyCollection<Skill> Skills => _skills.AsReadOnly();
+    public IReadOnlyCollection<ProfileSkill> ProfileSkills => _profileSkills.AsReadOnly();
     public IReadOnlyCollection<Experience> Experiences => _experiences.AsReadOnly();
     public IReadOnlyCollection<Project> Projects => _projects.AsReadOnly();
+
+    private Profile() { }
 
     private Profile(Guid id, Guid studentId, string headline, string summary)
     {
@@ -49,6 +54,23 @@ public sealed class Profile
         }
     }
 
+    public void AddSkill(SkillDefinition skillDefinition, SkillProficiency proficiencyLevel)
+    {
+        ArgumentNullException.ThrowIfNull(skillDefinition);
+
+        var existing = _profileSkills.FirstOrDefault(ps => ps.SkillId == skillDefinition.Id);
+        if (existing is not null)
+        {
+            existing.UpdateProficiency(proficiencyLevel);
+        }
+        else
+        {
+            _profileSkills.Add(ProfileSkill.Create(Id, skillDefinition, proficiencyLevel));
+        }
+
+        AddSkill(skillDefinition.StandardName);
+    }
+
     public void AddExperience(Experience experience)
     {
         ArgumentNullException.ThrowIfNull(experience);
@@ -78,6 +100,7 @@ public sealed class Profile
         ArgumentNullException.ThrowIfNull(claimedSkills);
 
         var grounded = _skills
+            .Concat(_profileSkills.Where(ps => ps.Skill is not null).Select(ps => Skill.Of(ps.Skill!.StandardName)))
             .Concat(_projects.SelectMany(p => p.Skills))
             .ToHashSet();
 
