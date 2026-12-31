@@ -48,5 +48,9 @@ public sealed class ApplicationConfiguration : IEntityTypeConfiguration<Applicat
 
         b.HasIndex(x => new { x.StudentId, x.Status })
             .HasDatabaseName("IX_Applications_StudentId_Status");
+
+        // Covering index for vw_ApplicationFunnel aggregations by opening/company.
+        b.HasIndex(x => new { x.OpeningId, x.StudentId, x.Status })
+            .HasDatabaseName("IX_Applications_OpeningId_StudentId_Status");
     }
 }

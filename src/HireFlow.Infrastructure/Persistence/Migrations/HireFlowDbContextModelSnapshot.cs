@@ -53,14 +53,15 @@ namespace HireFlow.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OpeningId");
-
                     b.HasIndex("StudentId", "OpeningId")
                         .IsUnique()
                         .HasDatabaseName("UX_Applications_StudentId_OpeningId");
 
                     b.HasIndex("StudentId", "Status")
                         .HasDatabaseName("IX_Applications_StudentId_Status");
+
+                    b.HasIndex("OpeningId", "StudentId", "Status")
+                        .HasDatabaseName("IX_Applications_OpeningId_StudentId_Status");
 
                     b.ToTable("Applications", null, t =>
                         {
